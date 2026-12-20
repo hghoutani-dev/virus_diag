@@ -1,65 +1,35 @@
-from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.impute import SimpleImputer
-import pandas as pd
+"""Stratégies de prétraitement (Design Pattern Strategy, famille n°2).
 
-# Colonnes identifiées dans patient_data.csv
-NUMERICAL_FEATURES = [
-    "age",
-    "temperature",
-    "oxygen_saturation",
-    "heart_rate"
-]
+Chaque stratégie de mise à l'échelle expose l'interface scikit-learn
+``fit`` / ``transform`` / ``fit_transform`` : le modèle n'a donc pas besoin
+de savoir quelle stratégie concrète est utilisée.
+"""
+from sklearn.preprocessing import FunctionTransformer, MinMaxScaler, StandardScaler
 
-BINARY_FEATURES = [
-    "cough",
-    "fatigue",
-    "sore_throat",
-    "breathing_difficulty"
-]
-
-ALL_FEATURES = [
-    "age",
-    "temperature",
-    "cough",
-    "fatigue",
-    "sore_throat",
-    "breathing_difficulty",
-    "oxygen_saturation",
-    "heart_rate"
-]
-
-TARGET_COLUMN = "infected"
+SCALERS = {
+    "standard": StandardScaler,                 # moyenne 0, écart-type 1
+    "minmax": MinMaxScaler,                     # valeurs ramenées dans [0, 1]
+    "none": lambda: FunctionTransformer(),      # identité (pas de mise à l'échelle)
+}
 
 
-def create_preprocessor() -> ColumnTransformer:
+def available_scalers():
+    return sorted(SCALERS)
+
+
+def prepare_scaler(name="standard"):
+    """Retourne une stratégie de mise à l'échelle.
+
+    ``name`` peut être une clé de ``SCALERS`` ou un objet déjà instancié
+    possédant ``fit_transform`` et ``transform``.
     """
-    Construit un ColumnTransformer adapté à la structure de patient_data.csv.
-    
-    - Variables numériques continues (age, temperature, oxygen_saturation, heart_rate) :
-      Imputation par la médiane + Standardisation (StandardScaler).
-    - Variables binaires / symptômes (cough, fatigue, sore_throat, breathing_difficulty) :
-      Imputation par la valeur la plus fréquente (0 par défaut) + conservation brute (passthrough).
-      
-    Returns:
-        ColumnTransformer configuré pour traiter X.
-    """
-    num_pipeline = Pipeline(steps=[
-        ("imputer", SimpleImputer(strategy="median")),
-        ("scaler", StandardScaler())
-    ])
-
-    bin_pipeline = Pipeline(steps=[
-        ("imputer", SimpleImputer(strategy="most_frequent"))
-    ])
-
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ("num", num_pipeline, NUMERICAL_FEATURES),
-            ("bin", bin_pipeline, BINARY_FEATURES)
-        ],
-        remainder="drop"
-    )
-
-    return preprocessor
+    if not isinstance(name, str):
+        if hasattr(name, "fit_transform") and hasattr(name, "transform"):
+            return name
+        raise TypeError("Le scaler doit être un nom ou un transformeur scikit-learn.")
+    try:
+        return SCALERS[name.lower()]()
+    except KeyError:
+        raise ValueError(
+            f"Scaler inconnu : {name}. Disponibles : {', '.join(available_scalers())}"
+        ) from None
