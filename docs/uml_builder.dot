@@ -1,0 +1,14 @@
+digraph G {
+  rankdir=LR; nodesep=0.6; ranksep=0.9;
+  node [shape=record, fontname="Helvetica", fontsize=11, style=filled, fillcolor="#F4F7FB", color="#2F5D8C"];
+  edge [fontname="Helvetica", fontsize=10, color="#2F5D8C"];
+  dir [label="{DiagnosticDirector\n«Director»|+ screening()\l+ confirmation()\l+ robust()\l}", fillcolor="#FFF4DB"];
+  bld [label="{DiagnosticPipelineBuilder\n«Builder»|+ with_strategy(name, **hp)\l+ with_scaler(name)\l+ with_threshold(t)\l+ with_data(path)\l+ with_split(size, seed)\l+ build() : DiagnosticPipeline\l+ reset()\l}", fillcolor="#E3F1E3"];
+  prod [label="{DiagnosticPipeline\n«Product»|+ engine : DiagnosticEngine\l+ dataset : PatientDataset\l+ metrics : dict\l|+ train()\l+ evaluate()\l+ predictor()\l+ save(path)\l}"];
+  eng [label="{DiagnosticEngine|(Context du Strategy)}", fillcolor="#FDE9E7"];
+  cp [label="{ClinicalPredictor|+ diagnose(patient)\l+ diagnose_with_score(patient)\l}"];
+  dir -> bld [label=" pilote"];
+  bld -> prod [label=" construit", style=bold];
+  prod -> eng [arrowhead=diamond, label=" contient"];
+  prod -> cp [style=dashed, label=" fabrique"];
+}

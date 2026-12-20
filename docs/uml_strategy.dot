@@ -1,0 +1,18 @@
+digraph G {
+  rankdir=TB; nodesep=0.5; ranksep=0.7;
+  node [shape=record, fontname="Helvetica", fontsize=11, style=filled, fillcolor="#F4F7FB", color="#2F5D8C"];
+  edge [fontname="Helvetica", fontsize=10, color="#2F5D8C"];
+  ctx [label="{DiagnosticEngine\n«Context»|- _strategy : Model\n+ threshold : float\n+ fitted : bool|+ set_strategy(strategy)\l+ fit(X, y)\l+ predict(X)\l+ predict_proba(X)\l}", fillcolor="#FFF4DB"];
+  iface [label="{«abstract»\nModel\n«Strategy»|+ name : str|+ fit(X, y)\l+ predict(X)\l+ predict_proba(X)\l}", fillcolor="#E3F1E3"];
+  base [label="{SklearnStrategy|# model : estimator\l# scaler : ScalerStrategy\l|# _make_estimator(**params)\l}"];
+  lr [label="{LogisticRegressionModel|name = \"logistic\"}"];
+  nn [label="{NeuralNetworkModel|name = \"neural_network\"}"];
+  rf [label="{RandomForestModel\n(nouvelle stratégie)|name = \"random_forest\"}", fillcolor="#E3F1E3"];
+  sc [label="{«interface»\nScalerStrategy|+ fit_transform(X)\l+ transform(X)\l}", fillcolor="#E3F1E3"];
+  s1 [label="StandardScaler"]; s2 [label="MinMaxScaler"]; s3 [label="Identité (none)"];
+  ctx -> iface [arrowhead=odiamond, label=" délègue à"];
+  base -> iface [arrowhead=empty];
+  lr -> base [arrowhead=empty]; nn -> base [arrowhead=empty]; rf -> base [arrowhead=empty];
+  base -> sc [arrowhead=odiamond, label=" utilise"];
+  s1 -> sc [arrowhead=empty, style=dashed]; s2 -> sc [arrowhead=empty, style=dashed]; s3 -> sc [arrowhead=empty, style=dashed];
+}

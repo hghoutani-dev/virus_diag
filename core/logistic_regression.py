@@ -1,19 +1,12 @@
 from sklearn.linear_model import LogisticRegression
-from .model import Model
-from utils.preprocessing import prepare_scaler
+from .sklearn_strategy import SklearnStrategy
 
-class LogisticRegressionModel(Model):
-    def __init__(self, **kwargs):
-        self.model = LogisticRegression(max_iter=1000, random_state=42, **kwargs)
-        self.scaler = prepare_scaler()
 
-    def fit(self, X, y):
-        Xs = self.scaler.fit_transform(X)
-        self.model.fit(Xs, y)
-        return self
+class LogisticRegressionModel(SklearnStrategy):
+    """Stratégie concrète : régression logistique."""
 
-    def predict(self, X):
-        return self.model.predict(self.scaler.transform(X))
+    name = "logistic"
+    default_params = dict(max_iter=1000, random_state=42)
 
-    def predict_proba(self, X):
-        return self.model.predict_proba(self.scaler.transform(X))
+    def _make_estimator(self, **params):
+        return LogisticRegression(**params)

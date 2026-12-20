@@ -10,11 +10,12 @@ class ClinicalPredictor:
     la probabilité de la classe 1 est comparée au seuil 0.5.
     """
 
-    def __init__(self, model, threshold=.5):
+    def __init__(self, model, threshold=None):
         if not hasattr(model, "predict"):
             raise TypeError("Le modèle doit posséder predict().")
         self.model = model
-        self.threshold = threshold
+        # seuil explicite, sinon celui porté par le moteur, sinon 0.5
+        self.threshold = threshold if threshold is not None else getattr(model, "threshold", .5)
 
     @staticmethod
     def _dataframe(patient_data):
